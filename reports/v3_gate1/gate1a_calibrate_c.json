@@ -1,0 +1,8 @@
+{
+  "n_groups": 31,
+  "frac_degenerate_groups": 0.0,
+  "mean_std_B_nondegenerate": 0.3795720842210221,
+  "median_std_B_nondegenerate": 0.3839991629455162,
+  "mean_std_B_all_groups": 0.3795720842210221,
+  "suggested_reward_scale": 2.63
+}

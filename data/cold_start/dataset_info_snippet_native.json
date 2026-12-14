@@ -1,0 +1,20 @@
+{
+  "aiops_sft_native_clean": {
+    "file_name": "aiops_sft_native_clean.jsonl",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "conversations",
+      "system": "system",
+      "tools": "tools"
+    }
+  },
+  "aiops_rft_native_clean": {
+    "file_name": "aiops_rft_native_clean.jsonl",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "conversations",
+      "system": "system",
+      "tools": "tools"
+    }
+  }
+}

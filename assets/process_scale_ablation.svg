@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 350" width="1220" height="350" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="1220" height="350" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <text x="32" y="34" fill="#0F172A" font-size="16.5" font-weight="700">Offline Counterfactual Ablation: Sweeping Process-Reward Clip Ratio 2c / Δ Across 180 Real GRPO Groups</text>
+  <text x="32" y="54" fill="#475569" font-size="12.5">Evaluated on 1,440 live container trajectories (3,550 outcome-differing pairs): R(c) = R_outcome + clip(R_process - P_med, -c, +c)</text>
+
+  <!-- Left Panel: Phase Transition -->
+  <rect x="30" y="68" width="586" height="260" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="46" y="87" fill="#0F172A" font-size="12.5" font-weight="700">(a) Reward-Hacking Phase Transition Across Critical Threshold 2c / Δ = 1</text>
+
+  <!-- Safe Green Zone shading (0 <= 2c/Delta <= 1.0) -->
+  <rect x="76" y="98" width="208.0" height="185" fill="#ECFDF5" opacity="0.85"/>
+  <line x1="284.0" y1="98" x2="284.0" y2="283" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="278.0" y="112" fill="#047857" font-size="10.5" font-weight="700" text-anchor="end">Order-Preserving (2c ≤ Δ): 0% Inversion</text>
+  <text x="290.0" y="112" fill="#B91C1C" font-size="10.5" font-weight="700">Hijack Regime (2c &gt; Δ)</text>
+
+  <line x1="76" y1="98" x2="76" y2="283" stroke="#94A3B8" stroke-width="1"/>
+  <line x1="76" y1="283" x2="596" y2="283" stroke="#94A3B8" stroke-width="1"/>
+  <line x1="76" y1="190.5" x2="596" y2="190.5" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="70" y="103" fill="#64748B" font-size="10" text-anchor="end">100%</text>
+  <text x="70" y="194.5" fill="#64748B" font-size="10" text-anchor="end">50%</text>
+  <text x="70" y="286" fill="#64748B" font-size="10" text-anchor="end">0%</text>
+
+  <polyline fill="none" stroke="#7C3AED" stroke-width="2.4" points="76.0,283.0 128.0,280.0 180.0,273.6 232.0,258.2 284.0,253.8 336.0,230.5 388.0,208.2 440.0,138.3 492.0,111.9 544.0,103.0 596.0,101.0"/>
+  <polyline fill="none" stroke="#DC2626" stroke-width="2.5" points="76.0,283.0 128.0,283.0 180.0,283.0 232.0,283.0 284.0,283.0 336.0,264.7 388.0,264.5 440.0,241.4 492.0,230.8 544.0,213.2 596.0,209.1"/>
+  <polyline fill="none" stroke="#D97706" stroke-width="2.1" stroke-dasharray="5,3" points="76.0,283.0 128.0,283.0 180.0,283.0 232.0,283.0 284.0,283.0 336.0,279.9 388.0,277.9 440.0,261.4 492.0,252.2 544.0,234.7 596.0,233.7"/>
+  <text x="76.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">0.00</text>
+  <text x="128.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">0.25</text>
+  <text x="180.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">0.50</text>
+  <text x="232.0" y="299" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">0.90</text>
+  <text x="284.0" y="299" fill="#DC2626" font-size="10" font-weight="700" text-anchor="middle">1.00</text>
+  <text x="336.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">1.50</text>
+  <text x="388.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">2.00</text>
+  <text x="440.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">5.00</text>
+  <text x="492.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">10.00</text>
+  <text x="544.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">25.00</text>
+  <text x="596.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">∞</text>
+  <text x="68" y="317" fill="#7C3AED" font-size="11" font-weight="600">■ Process Variance Share (0% → 98.4%)</text>
+  <text x="292" y="317" fill="#DC2626" font-size="11" font-weight="600">■ Pair Inversion Rate (0% → 40.0%)</text>
+  <text x="492" y="317" fill="#D97706" font-size="11" font-weight="600">-- Spray-Top (0% → 26.7%)</text>
+
+  <!-- Right Panel: Tie-Breaking vs Zero-Var -->
+  <rect x="634" y="68" width="556" height="260" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="650" y="87" fill="#0F172A" font-size="12.5" font-weight="700">(b) Why Not Delete Process Reward (c = 0)? Dead Groups &amp; Tie-Breaking</text>
+
+  <rect x="684" y="98" width="196.0" height="185" fill="#ECFDF5" opacity="0.85"/>
+  <line x1="880.0" y1="98" x2="880.0" y2="283" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,3"/>
+
+  <line x1="684" y1="98" x2="684" y2="283" stroke="#94A3B8" stroke-width="1"/>
+  <line x1="684" y1="283" x2="1174" y2="283" stroke="#94A3B8" stroke-width="1"/>
+  <line x1="684" y1="190.5" x2="1174" y2="190.5" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="678" y="103" fill="#64748B" font-size="10" text-anchor="end">100%</text>
+  <text x="678" y="194.5" fill="#64748B" font-size="10" text-anchor="end">50%</text>
+  <text x="678" y="286" fill="#64748B" font-size="10" text-anchor="end">0%</text>
+
+  <polyline fill="none" stroke="#059669" stroke-width="2.6" points="684.0,283.0 733.0,196.2 782.0,196.2 831.0,192.8 880.0,192.8 929.0,191.3 978.0,188.9 1027.0,166.4 1076.0,155.7 1125.0,115.0 1174.0,105.0"/>
+  <circle cx="684" cy="253" r="5.5" fill="#DC2626"/>
+  <text x="694" y="257" fill="#B91C1C" font-size="10.8" font-weight="700">c = 0: 1.67% Zero-Var Dead Groups (0% Tie-Break)</text>
+  <circle cx="831.0" cy="192.8" r="5.5" fill="#059669"/>
+  <text x="839.0" y="184.8" fill="#047857" font-size="10.8" font-weight="700">2c/Δ = 0.90 (Deployed): 0% Dead, 48.7% Tie-Break</text>
+  <text x="684.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">0.00</text>
+  <text x="733.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">0.25</text>
+  <text x="782.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">0.50</text>
+  <text x="831.0" y="299" fill="#059669" font-size="10" font-weight="700" text-anchor="middle">0.90</text>
+  <text x="880.0" y="299" fill="#DC2626" font-size="10" font-weight="700" text-anchor="middle">1.00</text>
+  <text x="929.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">1.50</text>
+  <text x="978.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">2.00</text>
+  <text x="1027.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">5.00</text>
+  <text x="1076.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">10.00</text>
+  <text x="1125.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">25.00</text>
+  <text x="1174.0" y="299" fill="#64748B" font-size="10" font-weight="400" text-anchor="middle">∞</text>
+  <text x="650" y="317" fill="#334155" font-size="11">X-axis: Clipping Ratio 2c / Δ  ·  Green sweet spot (0 &lt; 2c/Δ &lt; 1) eliminates dead groups with 0% outcome inversion</text>
+</svg>

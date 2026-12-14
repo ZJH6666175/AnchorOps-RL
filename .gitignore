@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+.pytest_tmp/
+.venv/
+.env
+checkpoints/
+outputs/
+logs/
+*.log

@@ -1,0 +1,15 @@
+{
+  "reward_scale": 5.0,
+  "lambda_evidence": 0.03,
+  "beta_efficiency": 0.015,
+  "max_tool_calls": 12,
+  "include_feature_flag": true,
+  "code_fix_supported_services": ["recommendation"],
+  "confidence_threshold": 0.6,
+  "rollout_n": 6,
+  "log_dir": "logs/rollout_rewards",
+  "run_name": "run",
+  "denial_patterns": ["PreToolUse", "拒绝执行", "denied by PreToolUse hook"],
+  "max_error_rate": 0.05,
+  "min_errors_before_abort": 20
+}
