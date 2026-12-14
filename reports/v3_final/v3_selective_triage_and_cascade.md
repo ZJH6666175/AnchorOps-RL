@@ -25,20 +25,23 @@ Decomposing the **Final Multi-Turn RFT** model's `152` active-fault rollouts (`1
 
 ---
 
-## 2. Six-Model Practical Root-Cause Diagnosis Progression
+## 2. Six-Model Practical Root-Cause Diagnosis & 4-Channel Triage Progression
 
-| Stage / Model | Fault `Kind Acc` (n=19) | Fault `Service Acc` (n=19) | **4-Field Exact `Pass@1`** (n=19) | **4-Field `Pass@8`** (n=19) | **Grounded 4-Field `Pass@1`** (n=19) | **Grounded 4-Field `Pass@8`** | All-31 `Route Acc` | Strict `0`-Error Bonus `Pass@1` |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **0. Untrained `Qwen3.5-9B` Base** | 74.3% | 72.4% | **23.0%** | 47.4% | 19.1% | 42.1% | 33.1% | 2.6% |
-| **1. Step-Split Cold-Start SFT (`SFT v9`)** | 77.6% | 75.7% | **32.2%** | 63.2% | 21.7% | 57.9% | 44.8% | 11.8% |
-| **2. Unclipped Dense GRPO (`Arm A`)** | 78.9% | 75.7% | **26.3%** | 57.9% | 22.4% | 57.9% | 37.1% | 13.2% |
-| **3. Clipped Process GRPO (`Arm B`, `2c < Δ`)** | 82.2% | 76.3% | **31.6%** | 57.9% | 23.0% | 52.6% | 44.4% | 13.2% |
-| **4. Native Multi-Turn SFT (`16k` Aligned)** | 88.8% | 76.3% | **48.7%** | 68.4% | 35.5% | 57.9% | **59.7%** | 18.4% |
-| **5. Final Multi-Turn RFT (`SFT + RL`)** | **92.8%** | **84.9%** | **55.3%** | **78.9%** | **44.1%** | **78.9%** | 56.5% | **26.3%** |
+> **4-Channel Triage Accuracy vs Fine-Grained 7-Route Accuracy**: In production (`Claude Agent SDK` host), downstream execution maps onto **4 operational channels** (`auto_remediated` automated mitigation, `feishu_*` human/SRE review card, `code_fix_pr` coding agent handoff, and `info_only` healthy closure). Fine-grained `7-Way Route Acc` additionally penalizes distinctions between sub-types of Feishu human-escalation cards (`feishu_low_confidence` vs `feishu_online_op`).
+
+| Stage / Model | Fault `Kind Acc` (n=19) | Fault `Service Acc` (n=19) | **4-Channel Triage Acc** (n=31) | **Gated Channel Precision** (`48.8%` cov) | **4-Field Exact `Pass@1` (`Pass@8`)** | **Grounded 4-Field `Pass@1` (`Pass@8`)** | Fine 7-Way `Route Acc` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **0. Untrained `Qwen3.5-9B` Base** | 74.3% | 72.4% | **56.5%** | 63.6% | **23.0%** (47.4%) | 19.1% (42.1%) | 33.1% |
+| **1. Step-Split Cold-Start SFT (`SFT v9`)** | 77.6% | 75.7% | **67.7%** | 87.5% | **32.2%** (63.2%) | 21.7% (57.9%) | 44.8% |
+| **2. Unclipped Dense GRPO (`Arm A`)** | 78.9% | 75.7% | **64.9%** | 78.1% | **26.3%** (57.9%) | 22.4% (57.9%) | 37.1% |
+| **3. Clipped Process GRPO (`Arm B`, `2c < Δ`)** | 82.2% | 76.3% | **66.1%** | 84.5% | **31.6%** (57.9%) | 23.0% (52.6%) | 44.4% |
+| **4. Native Multi-Turn SFT (`16k` Aligned)** | 88.8% | 76.3% | **78.6%** | 88.2% | **48.7%** (68.4%) | 35.5% (57.9%) | **59.7%** |
+| **5. Final Multi-Turn RFT (`SFT + RL`)** | **92.8%** | **84.9%** | **80.2%** | **90.9%** | **55.3% (78.9%)** | **44.1% (78.9%)** | 56.5% |
 
 ### Alert-Level Paired Bootstrap 95% CIs (`2,000` Resamples)
 
 - **End-to-End (`5. Final RFT` vs `0. Untrained Base`)**:
+  - **4-Channel Production Triage Accuracy**: `56.5% → 80.2%` (**`+23.8pp`**, 95% CI **`[+9.7pp, +37.5pp]`**, `sig=True`; **90.9%** precision on the `48.8%` alerts passing the Balanced Online Verifiable Gate)
   - **4-Field Exact `Pass@1`**: `23.0% → 55.3%` (**`+32.2pp`**, 95% CI **`[+19.1pp, +46.7pp]`**, `sig=True`)
   - **Grounded 4-Field `Pass@1`**: `19.1% → 44.1%` (**`+25.0pp`**, 95% CI **`[+10.5pp, +40.1pp]`**, `sig=True`)
   - **Suspect Service Localization**: `72.4% → 84.9%` (**`+12.5pp`**, 95% CI **`[+6.6pp, +19.1pp]`**, `sig=True`)

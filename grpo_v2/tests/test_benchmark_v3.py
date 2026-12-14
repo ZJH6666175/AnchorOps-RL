@@ -119,6 +119,7 @@ def test_practical_4field_diagnosis_and_asymmetric_online_gate():
     assert m["fault_4field_pass_at_1"] == pytest.approx(0.50)
     assert m["primary_fault_clean_pass_at_1"] == pytest.approx(0.0)
     assert m["online_gate_balanced"]["coverage"] == pytest.approx(0.50)
+    assert m["online_gate_balanced"]["accepted_channel_precision"] == pytest.approx(1.0)
     assert m["online_gate_balanced"]["silent_missed_fault_rate"] == pytest.approx(0.0)
     assert m["online_gate_high_precision"]["accepted_route_precision"] == pytest.approx(1.0)
 

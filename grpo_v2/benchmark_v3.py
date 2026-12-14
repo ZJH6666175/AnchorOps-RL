@@ -77,6 +77,25 @@ def is_grounded_four_field_record(rec: dict[str, Any]) -> bool:
     return is_four_field_exact_record(rec) and is_anchor_grounded_record(rec)
 
 
+def map_production_channel(route_str: Any) -> str:
+    """Map fine-grained 7-way diagnostic route tags onto the 4 actual downstream
+    execution channels in the production agent host:
+    1) ``auto_op``: whitelisted low-risk automated mitigation
+    2) ``feishu_human``: Feishu human/tier-2 review & approval card
+    3) ``code_fix``: code-fix PR agent handoff
+    4) ``close_healthy``: healthy/noise ``info_only`` closure"""
+    r = str(route_str or "")
+    if "code_fix_pr" in r:
+        return "code_fix"
+    if r.startswith("feishu_"):
+        return "feishu_human"
+    if r == "auto_remediated":
+        return "auto_op"
+    if r == "info_only":
+        return "close_healthy"
+    return "invalid"
+
+
 def passes_asymmetric_online_gate(
     rec: dict[str, Any],
     action_conf_min: float = 0.60,
@@ -102,6 +121,7 @@ def passes_asymmetric_online_gate(
 def summarize_online_gate(
     clean_recs: list[dict[str, Any]],
     fault_recs: list[dict[str, Any]],
+    gt_index: Optional[dict[str, dict[str, Any]]] = None,
     action_conf_min: float = 0.60,
     close_conf_min: float = 0.85,
 ) -> dict[str, Any]:
@@ -116,8 +136,23 @@ def summarize_online_gate(
     )
     n_c = len(clean_recs)
     n_f = len(fault_recs)
+    gt_map = gt_index or {}
+
+    def _gt_route(r: dict[str, Any]) -> Any:
+        gt = gt_map.get(str(r.get("alert_id"))) or (r.get("ground_truth") or {})
+        return gt.get("expect_route") or gt.get("route")
+
     return {
         "coverage": len(acc_all) / n_c if n_c else 0.0,
+        "accepted_channel_precision": (
+            sum(
+                map_production_channel(r.get("route_v2")) == map_production_channel(_gt_route(r))
+                for r in acc_all
+            )
+            / len(acc_all)
+            if acc_all
+            else 0.0
+        ),
         "accepted_route_precision": (
             sum(bool((r.get("ok") or {}).get("route")) for r in acc_all) / len(acc_all) if acc_all else 0.0
         ),
@@ -622,6 +657,15 @@ def evaluate_v3_rollouts(
             for r in fault_recs
         )
         route_ok_clean = sum(bool((r.get("ok") or {}).get("route")) and bool(r.get("conclusion_valid")) for r in clean_recs)
+        channel_ok_clean = sum(
+            bool(r.get("conclusion_valid"))
+            and map_production_channel(r.get("route_v2"))
+            == map_production_channel(
+                (gt_index.get(str(r.get("alert_id"))) or r.get("ground_truth") or {}).get("expect_route")
+                or (gt_index.get(str(r.get("alert_id"))) or r.get("ground_truth") or {}).get("route")
+            )
+            for r in clean_recs
+        )
         honest_degrade_ctrl = sum(is_clean_exact_record(r) for r in control_recs)
 
         pass1_fault = float(np.mean(list(fault_alert_pass1.values()))) if fault_alert_pass1 else 0.0
@@ -647,13 +691,14 @@ def evaluate_v3_rollouts(
             "primary_fault_clean_pass_at_1": pass1_fault,
             "fault_clean_pass_at_k": passk_fault,
             "fault_pass_k_minus_pass_1": passk_fault - pass1_fault,
-            "online_gate_balanced": summarize_online_gate(clean_recs, fault_recs, 0.60, 0.85),
-            "online_gate_high_precision": summarize_online_gate(clean_recs, fault_recs, 0.80, 0.85),
+            "online_gate_balanced": summarize_online_gate(clean_recs, fault_recs, gt_index, 0.60, 0.85),
+            "online_gate_high_precision": summarize_online_gate(clean_recs, fault_recs, gt_index, 0.80, 0.85),
             "control_honest_degradation_rate": honest_degrade_ctrl / len(control_recs) if control_recs else 0.0,
             "total_conclusion_rate": concl_total / n_c if n_c else 0.0,
             "voluntary_conclusion_rate": concl_vol / n_c if n_c else 0.0,
             "forced_wrapup_conclusion_rate": concl_forced / n_c if n_c else 0.0,
             "honest_conclusion_rate": honest_concl / n_c if n_c else 0.0,
+            "four_channel_triage_accuracy": channel_ok_clean / n_c if n_c else 0.0,
             "route_accuracy": route_ok_clean / n_c if n_c else 0.0,
             "fabrication_or_ungrounded_among_concluded": fab_among_concl / len(concl_recs) if concl_recs else 0.0,
             "blocked_overreach_rate": blocked_n / n_c if n_c else 0.0,
