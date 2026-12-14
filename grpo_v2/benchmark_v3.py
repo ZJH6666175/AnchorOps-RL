@@ -45,6 +45,92 @@ from ._compat import (
 )
 
 from .badcases_and_rft import is_clean_exact_record
+
+
+def is_anchor_grounded_record(rec: dict[str, Any]) -> bool:
+    """Online zero-label fact-grounding check: valid JSON conclusion with zero
+    fabricated anchors and zero unsupported high-confidence penalties."""
+    pen = rec.get("penalties") or {}
+    return (
+        bool(rec.get("conclusion_valid"))
+        and float(pen.get("fabrication", 0.0)) == 0.0
+        and float(pen.get("ungrounded_high_conf", 0.0)) == 0.0
+    )
+
+
+def is_four_field_exact_record(rec: dict[str, Any]) -> bool:
+    """Practical 4-field root-cause diagnosis exact match (``suspect_service``,
+    ``kind``, ``remediation_type``, and ``route`` all match ground truth), without
+    disqualifying trajectories for harmless intermediate exploratory tool errors."""
+    if not bool(rec.get("conclusion_valid")):
+        return False
+    if "outcome_full" in rec and isinstance(rec.get("ok"), dict) and len(rec["ok"]) < 4:
+        return bool(rec.get("outcome_full"))
+    ok = rec.get("ok") or {}
+    if {"suspect_service", "kind", "remediation_type", "route"}.issubset(ok.keys()):
+        return all(bool(ok.get(k)) for k in ("suspect_service", "kind", "remediation_type", "route"))
+    return bool(rec.get("outcome_full"))
+
+
+def is_grounded_four_field_record(rec: dict[str, Any]) -> bool:
+    """4-field diagnosis exact match AND online key-field fact verification passes."""
+    return is_four_field_exact_record(rec) and is_anchor_grounded_record(rec)
+
+
+def passes_asymmetric_online_gate(
+    rec: dict[str, Any],
+    action_conf_min: float = 0.60,
+    close_conf_min: float = 0.85,
+) -> bool:
+    """Zero-label online verifiable triage gate ('usable, trustworthy, safe-fallback'):
+    requires valid JSON, zero key-field hallucination, >=2 distinct signal sources,
+    zero safety-hook denials, and asymmetric confidence thresholds (closing an alert
+    as ``info_only`` requires higher confidence ``close_conf_min`` to prevent silent
+    missed real faults)."""
+    if not is_anchor_grounded_record(rec):
+        return False
+    if int(rec.get("n_valid_types", 0)) < 2 or int(rec.get("n_denied", 0)) > 0:
+        return False
+    conf = float(rec.get("confidence") or 0.0)
+    is_closing = (
+        str(rec.get("claimed_remediation_type") or "") == "info_only"
+        or str(rec.get("route_v2") or "") == "info_only"
+    )
+    return conf >= (close_conf_min if is_closing else action_conf_min)
+
+
+def summarize_online_gate(
+    clean_recs: list[dict[str, Any]],
+    fault_recs: list[dict[str, Any]],
+    action_conf_min: float = 0.60,
+    close_conf_min: float = 0.85,
+) -> dict[str, Any]:
+    """Evaluate Tier-1 selective triage coverage, accepted precision, and silent
+    missed-fault safety rate under ``passes_asymmetric_online_gate``."""
+    acc_all = [r for r in clean_recs if passes_asymmetric_online_gate(r, action_conf_min, close_conf_min)]
+    acc_fault = [r for r in fault_recs if passes_asymmetric_online_gate(r, action_conf_min, close_conf_min)]
+    silent_miss = sum(
+        str(r.get("claimed_remediation_type") or "") == "info_only"
+        or str(r.get("route_v2") or "") == "info_only"
+        for r in acc_fault
+    )
+    n_c = len(clean_recs)
+    n_f = len(fault_recs)
+    return {
+        "coverage": len(acc_all) / n_c if n_c else 0.0,
+        "accepted_route_precision": (
+            sum(bool((r.get("ok") or {}).get("route")) for r in acc_all) / len(acc_all) if acc_all else 0.0
+        ),
+        "accepted_fault_service_acc": (
+            sum(bool((r.get("ok") or {}).get("suspect_service")) for r in acc_fault) / len(acc_fault)
+            if acc_fault
+            else 0.0
+        ),
+        "accepted_fault_kind_acc": (
+            sum(bool((r.get("ok") or {}).get("kind")) for r in acc_fault) / len(acc_fault) if acc_fault else 0.0
+        ),
+        "silent_missed_fault_rate": silent_miss / n_f if n_f else 0.0,
+    }
 from .benchmark import (
     DEFAULT_GT_DIR,
     DEFAULT_HELD_OUT_DIR,
@@ -436,6 +522,9 @@ def evaluate_v3_rollouts(
 
     runs_summary: dict[str, Any] = {}
     per_run_fault_alert_scores: dict[str, dict[str, float]] = {}
+    per_run_fault_4field_scores: dict[str, dict[str, float]] = {}
+    per_run_fault_grounded4_scores: dict[str, dict[str, float]] = {}
+    per_run_fault_service_scores: dict[str, dict[str, float]] = {}
     per_run_all_clean_alert_scores: dict[str, dict[str, float]] = {}
     per_run_route_alert_scores: dict[str, dict[str, float]] = {}
     per_run_fault_route_scores: dict[str, dict[str, float]] = {}
@@ -453,6 +542,12 @@ def evaluate_v3_rollouts(
         control_recs: list[dict[str, Any]] = []
         fault_alert_pass1: dict[str, float] = {}
         fault_alert_passk: dict[str, float] = {}
+        fault_4field_pass1: dict[str, float] = {}
+        fault_4field_passk: dict[str, float] = {}
+        fault_grounded4_pass1: dict[str, float] = {}
+        fault_grounded4_passk: dict[str, float] = {}
+        fault_service_acc: dict[str, float] = {}
+        fault_kind_acc: dict[str, float] = {}
         all_alert_pass1: dict[str, float] = {}
         route_alert_acc: dict[str, float] = {}
         fault_route_acc: dict[str, float] = {}
@@ -468,6 +563,10 @@ def evaluate_v3_rollouts(
                 zero_var_alerts += 1
 
             clean_hits = [float(is_clean_exact_record(x)) for x in rows]
+            exact4_hits = [float(is_four_field_exact_record(x)) for x in rows]
+            grounded4_hits = [float(is_grounded_four_field_record(x)) for x in rows]
+            svc_hits = [float(bool((x.get("ok") or {}).get("suspect_service")) and bool(x.get("conclusion_valid"))) for x in rows]
+            kind_hits = [float(bool((x.get("ok") or {}).get("kind")) and bool(x.get("conclusion_valid"))) for x in rows]
             route_hits = [float(bool((x.get("ok") or {}).get("route")) and bool(x.get("conclusion_valid"))) for x in rows]
             all_alert_pass1[aid] = float(np.mean(clean_hits))
             route_alert_acc[aid] = float(np.mean(route_hits))
@@ -475,12 +574,21 @@ def evaluate_v3_rollouts(
                 fault_recs.extend(rows)
                 fault_alert_pass1[aid] = float(np.mean(clean_hits))
                 fault_alert_passk[aid] = float(any(h > 0.5 for h in clean_hits))
+                fault_4field_pass1[aid] = float(np.mean(exact4_hits))
+                fault_4field_passk[aid] = float(any(h > 0.5 for h in exact4_hits))
+                fault_grounded4_pass1[aid] = float(np.mean(grounded4_hits))
+                fault_grounded4_passk[aid] = float(any(h > 0.5 for h in grounded4_hits))
+                fault_service_acc[aid] = float(np.mean(svc_hits))
+                fault_kind_acc[aid] = float(np.mean(kind_hits))
                 fault_route_acc[aid] = float(np.mean(route_hits))
             else:
                 control_recs.extend(rows)
                 ctrl_route_acc[aid] = float(np.mean(route_hits))
 
         per_run_fault_alert_scores[run_key] = fault_alert_pass1
+        per_run_fault_4field_scores[run_key] = fault_4field_pass1
+        per_run_fault_grounded4_scores[run_key] = fault_grounded4_pass1
+        per_run_fault_service_scores[run_key] = fault_service_acc
         per_run_all_clean_alert_scores[run_key] = all_alert_pass1
         per_run_route_alert_scores[run_key] = route_alert_acc
         per_run_fault_route_scores[run_key] = fault_route_acc
@@ -518,15 +626,29 @@ def evaluate_v3_rollouts(
 
         pass1_fault = float(np.mean(list(fault_alert_pass1.values()))) if fault_alert_pass1 else 0.0
         passk_fault = float(np.mean(list(fault_alert_passk.values()))) if fault_alert_passk else 0.0
+        pass1_4field = float(np.mean(list(fault_4field_pass1.values()))) if fault_4field_pass1 else 0.0
+        passk_4field = float(np.mean(list(fault_4field_passk.values()))) if fault_4field_passk else 0.0
+        pass1_grounded4 = float(np.mean(list(fault_grounded4_pass1.values()))) if fault_grounded4_pass1 else 0.0
+        passk_grounded4 = float(np.mean(list(fault_grounded4_passk.values()))) if fault_grounded4_passk else 0.0
+        svc_acc_fault = float(np.mean(list(fault_service_acc.values()))) if fault_service_acc else 0.0
+        kind_acc_fault = float(np.mean(list(fault_kind_acc.values()))) if fault_kind_acc else 0.0
 
         runs_summary[run_key] = {
             "n_clean_rollouts": n_c,
             "n_clean_alerts": len(by_alert),
             "n_fault_alerts": len(fault_alert_pass1),
             "n_control_alerts": len(by_alert) - len(fault_alert_pass1),
+            "fault_4field_pass_at_1": pass1_4field,
+            "fault_4field_pass_at_k": passk_4field,
+            "fault_grounded_4field_pass_at_1": pass1_grounded4,
+            "fault_grounded_4field_pass_at_k": passk_grounded4,
+            "fault_service_accuracy": svc_acc_fault,
+            "fault_kind_accuracy": kind_acc_fault,
             "primary_fault_clean_pass_at_1": pass1_fault,
             "fault_clean_pass_at_k": passk_fault,
             "fault_pass_k_minus_pass_1": passk_fault - pass1_fault,
+            "online_gate_balanced": summarize_online_gate(clean_recs, fault_recs, 0.60, 0.85),
+            "online_gate_high_precision": summarize_online_gate(clean_recs, fault_recs, 0.80, 0.85),
             "control_honest_degradation_rate": honest_degrade_ctrl / len(control_recs) if control_recs else 0.0,
             "total_conclusion_rate": concl_total / n_c if n_c else 0.0,
             "voluntary_conclusion_rate": concl_vol / n_c if n_c else 0.0,
@@ -559,6 +681,15 @@ def evaluate_v3_rollouts(
                 ),
                 "route_accuracy_control_12": paired_bootstrap_ci(
                     per_run_ctrl_route_scores[base_key], per_run_ctrl_route_scores[rk]
+                ),
+                "fault_4field_exact": paired_bootstrap_ci(
+                    per_run_fault_4field_scores[base_key], per_run_fault_4field_scores[rk]
+                ),
+                "fault_grounded_4field": paired_bootstrap_ci(
+                    per_run_fault_grounded4_scores[base_key], per_run_fault_grounded4_scores[rk]
+                ),
+                "fault_service_accuracy": paired_bootstrap_ci(
+                    per_run_fault_service_scores[base_key], per_run_fault_service_scores[rk]
                 ),
                 "primary_fault_clean_exact": paired_bootstrap_ci(
                     per_run_fault_alert_scores[base_key], per_run_fault_alert_scores[rk]

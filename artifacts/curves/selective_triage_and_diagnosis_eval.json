@@ -1,0 +1,735 @@
+{
+  "benchmark": "val_v3_frozen.jsonl (31 zero-leakage alerts x 8 live rollouts = 248 rollouts/model; 19 active faults = 152 rollouts, 12 healthy/OOD controls = 96 rollouts)",
+  "models": {
+    "0_zeroshot": {
+      "label": "0. 未训练底座 (Qwen3.5-9B Zero-Shot)",
+      "metrics_pct": {
+        "route_all": 33.1,
+        "svc_fault": 72.4,
+        "kind_fault": 74.3,
+        "rem_fault": 34.9,
+        "route_fault": 28.9,
+        "exact4_p1": 23.0,
+        "exact4_p8": 47.4,
+        "grounded4_p1": 19.1,
+        "grounded4_p8": 42.1,
+        "strict_clean_p1": 2.6,
+        "strict_clean_p8": 15.8
+      },
+      "fault_waterfall_counts": {
+        "n_fault_rollouts": 152,
+        "valid_json": 135,
+        "kind_acc": 113,
+        "service_acc": 110,
+        "service_and_kind": 88,
+        "remediation_acc": 53,
+        "route_fault_acc": 44,
+        "exact_4field": 35,
+        "grounded_4field": 29,
+        "grounded_4field_2sources": 16,
+        "grounded_4field_2sources_0denied": 15,
+        "strict_clean_0invalid_turns": 4,
+        "mismatch_outcome_full": 0
+      }
+    },
+    "1_sft_v9": {
+      "label": "1. 初版冷启动 SFT (单步拆分)",
+      "metrics_pct": {
+        "route_all": 44.8,
+        "svc_fault": 75.7,
+        "kind_fault": 77.6,
+        "rem_fault": 50.7,
+        "route_fault": 38.2,
+        "exact4_p1": 32.2,
+        "exact4_p8": 63.2,
+        "grounded4_p1": 21.7,
+        "grounded4_p8": 57.9,
+        "strict_clean_p1": 11.8,
+        "strict_clean_p8": 47.4
+      },
+      "fault_waterfall_counts": {
+        "n_fault_rollouts": 152,
+        "valid_json": 138,
+        "kind_acc": 118,
+        "service_acc": 115,
+        "service_and_kind": 96,
+        "remediation_acc": 77,
+        "route_fault_acc": 58,
+        "exact_4field": 49,
+        "grounded_4field": 33,
+        "grounded_4field_2sources": 30,
+        "grounded_4field_2sources_0denied": 28,
+        "strict_clean_0invalid_turns": 18,
+        "mismatch_outcome_full": 0
+      }
+    },
+    "2_arm_a": {
+      "label": "2. 朴素稠密 GRPO (Arm A)",
+      "metrics_pct": {
+        "route_all": 37.1,
+        "svc_fault": 75.7,
+        "kind_fault": 78.9,
+        "rem_fault": 38.8,
+        "route_fault": 29.6,
+        "exact4_p1": 26.3,
+        "exact4_p8": 57.9,
+        "grounded4_p1": 22.4,
+        "grounded4_p8": 57.9,
+        "strict_clean_p1": 13.2,
+        "strict_clean_p8": 57.9
+      },
+      "fault_waterfall_counts": {
+        "n_fault_rollouts": 152,
+        "valid_json": 135,
+        "kind_acc": 120,
+        "service_acc": 115,
+        "service_and_kind": 100,
+        "remediation_acc": 59,
+        "route_fault_acc": 45,
+        "exact_4field": 40,
+        "grounded_4field": 34,
+        "grounded_4field_2sources": 33,
+        "grounded_4field_2sources_0denied": 31,
+        "strict_clean_0invalid_turns": 20,
+        "mismatch_outcome_full": 0
+      }
+    },
+    "3_arm_b": {
+      "label": "3. 结果主导限幅 GRPO (Arm B)",
+      "metrics_pct": {
+        "route_all": 44.4,
+        "svc_fault": 76.3,
+        "kind_fault": 82.2,
+        "rem_fault": 44.1,
+        "route_fault": 36.8,
+        "exact4_p1": 31.6,
+        "exact4_p8": 57.9,
+        "grounded4_p1": 23.0,
+        "grounded4_p8": 52.6,
+        "strict_clean_p1": 13.2,
+        "strict_clean_p8": 42.1
+      },
+      "fault_waterfall_counts": {
+        "n_fault_rollouts": 152,
+        "valid_json": 139,
+        "kind_acc": 125,
+        "service_acc": 116,
+        "service_and_kind": 102,
+        "remediation_acc": 67,
+        "route_fault_acc": 56,
+        "exact_4field": 48,
+        "grounded_4field": 35,
+        "grounded_4field_2sources": 29,
+        "grounded_4field_2sources_0denied": 28,
+        "strict_clean_0invalid_turns": 20,
+        "mismatch_outcome_full": 0
+      }
+    },
+    "4_sft_native": {
+      "label": "4. 原生多轮 SFT (对齐线上格式)",
+      "metrics_pct": {
+        "route_all": 59.7,
+        "svc_fault": 76.3,
+        "kind_fault": 88.8,
+        "rem_fault": 78.3,
+        "route_fault": 70.4,
+        "exact4_p1": 48.7,
+        "exact4_p8": 68.4,
+        "grounded4_p1": 35.5,
+        "grounded4_p8": 57.9,
+        "strict_clean_p1": 18.4,
+        "strict_clean_p8": 47.4
+      },
+      "fault_waterfall_counts": {
+        "n_fault_rollouts": 152,
+        "valid_json": 145,
+        "kind_acc": 135,
+        "service_acc": 116,
+        "service_and_kind": 106,
+        "remediation_acc": 119,
+        "route_fault_acc": 107,
+        "exact_4field": 74,
+        "grounded_4field": 54,
+        "grounded_4field_2sources": 46,
+        "grounded_4field_2sources_0denied": 45,
+        "strict_clean_0invalid_turns": 28,
+        "mismatch_outcome_full": 0
+      }
+    },
+    "5_rft_native": {
+      "label": "5. 最终多轮 RFT (SFT + RL 探索样本)",
+      "metrics_pct": {
+        "route_all": 56.5,
+        "svc_fault": 84.9,
+        "kind_fault": 92.8,
+        "rem_fault": 75.7,
+        "route_fault": 65.8,
+        "exact4_p1": 55.3,
+        "exact4_p8": 78.9,
+        "grounded4_p1": 44.1,
+        "grounded4_p8": 78.9,
+        "strict_clean_p1": 26.3,
+        "strict_clean_p8": 68.4
+      },
+      "fault_waterfall_counts": {
+        "n_fault_rollouts": 152,
+        "valid_json": 147,
+        "kind_acc": 141,
+        "service_acc": 129,
+        "service_and_kind": 123,
+        "remediation_acc": 115,
+        "route_fault_acc": 100,
+        "exact_4field": 84,
+        "grounded_4field": 67,
+        "grounded_4field_2sources": 60,
+        "grounded_4field_2sources_0denied": 58,
+        "strict_clean_0invalid_turns": 40,
+        "mismatch_outcome_full": 0
+      }
+    }
+  },
+  "paired_bootstrap_2000": {
+    "5_rft_native_vs_0_zeroshot": {
+      "svc_fault": {
+        "n_alerts": 19,
+        "mean_a": 72.4,
+        "mean_b": 84.9,
+        "diff_pp": 12.5,
+        "ci95_pp": [
+          6.6,
+          19.1
+        ],
+        "sig": true
+      },
+      "kind_fault": {
+        "n_alerts": 19,
+        "mean_a": 74.3,
+        "mean_b": 92.8,
+        "diff_pp": 18.4,
+        "ci95_pp": [
+          8.6,
+          28.9
+        ],
+        "sig": true
+      },
+      "exact4_p1": {
+        "n_alerts": 19,
+        "mean_a": 23.0,
+        "mean_b": 55.3,
+        "diff_pp": 32.2,
+        "ci95_pp": [
+          19.1,
+          46.7
+        ],
+        "sig": true
+      },
+      "grounded4_p1": {
+        "n_alerts": 19,
+        "mean_a": 19.1,
+        "mean_b": 44.1,
+        "diff_pp": 25.0,
+        "ci95_pp": [
+          10.5,
+          40.1
+        ],
+        "sig": true
+      },
+      "strict_clean_p1": {
+        "n_alerts": 19,
+        "mean_a": 2.6,
+        "mean_b": 26.3,
+        "diff_pp": 23.7,
+        "ci95_pp": [
+          13.2,
+          35.5
+        ],
+        "sig": true
+      },
+      "route_all": {
+        "n_alerts": 31,
+        "mean_a": 33.1,
+        "mean_b": 56.5,
+        "diff_pp": 23.4,
+        "ci95_pp": [
+          9.3,
+          37.1
+        ],
+        "sig": true
+      }
+    },
+    "1_sft_v9_vs_0_zeroshot": {
+      "svc_fault": {
+        "n_alerts": 19,
+        "mean_a": 72.4,
+        "mean_b": 75.7,
+        "diff_pp": 3.3,
+        "ci95_pp": [
+          -5.9,
+          12.5
+        ],
+        "sig": false
+      },
+      "kind_fault": {
+        "n_alerts": 19,
+        "mean_a": 74.3,
+        "mean_b": 77.6,
+        "diff_pp": 3.3,
+        "ci95_pp": [
+          -9.9,
+          15.1
+        ],
+        "sig": false
+      },
+      "exact4_p1": {
+        "n_alerts": 19,
+        "mean_a": 23.0,
+        "mean_b": 32.2,
+        "diff_pp": 9.2,
+        "ci95_pp": [
+          1.3,
+          17.1
+        ],
+        "sig": true
+      },
+      "grounded4_p1": {
+        "n_alerts": 19,
+        "mean_a": 19.1,
+        "mean_b": 21.7,
+        "diff_pp": 2.6,
+        "ci95_pp": [
+          -6.6,
+          12.5
+        ],
+        "sig": false
+      },
+      "strict_clean_p1": {
+        "n_alerts": 19,
+        "mean_a": 2.6,
+        "mean_b": 11.8,
+        "diff_pp": 9.2,
+        "ci95_pp": [
+          3.9,
+          15.1
+        ],
+        "sig": true
+      },
+      "route_all": {
+        "n_alerts": 31,
+        "mean_a": 33.1,
+        "mean_b": 44.8,
+        "diff_pp": 11.7,
+        "ci95_pp": [
+          -0.8,
+          23.4
+        ],
+        "sig": false
+      }
+    },
+    "5_rft_native_vs_1_sft_v9": {
+      "svc_fault": {
+        "n_alerts": 19,
+        "mean_a": 75.7,
+        "mean_b": 84.9,
+        "diff_pp": 9.2,
+        "ci95_pp": [
+          2.6,
+          17.1
+        ],
+        "sig": true
+      },
+      "kind_fault": {
+        "n_alerts": 19,
+        "mean_a": 77.6,
+        "mean_b": 92.8,
+        "diff_pp": 15.1,
+        "ci95_pp": [
+          7.2,
+          24.3
+        ],
+        "sig": true
+      },
+      "exact4_p1": {
+        "n_alerts": 19,
+        "mean_a": 32.2,
+        "mean_b": 55.3,
+        "diff_pp": 23.0,
+        "ci95_pp": [
+          12.5,
+          34.9
+        ],
+        "sig": true
+      },
+      "grounded4_p1": {
+        "n_alerts": 19,
+        "mean_a": 21.7,
+        "mean_b": 44.1,
+        "diff_pp": 22.4,
+        "ci95_pp": [
+          11.2,
+          34.9
+        ],
+        "sig": true
+      },
+      "strict_clean_p1": {
+        "n_alerts": 19,
+        "mean_a": 11.8,
+        "mean_b": 26.3,
+        "diff_pp": 14.5,
+        "ci95_pp": [
+          3.3,
+          26.3
+        ],
+        "sig": true
+      },
+      "route_all": {
+        "n_alerts": 31,
+        "mean_a": 44.8,
+        "mean_b": 56.5,
+        "diff_pp": 11.7,
+        "ci95_pp": [
+          -0.4,
+          24.6
+        ],
+        "sig": false
+      }
+    },
+    "4_sft_native_vs_1_sft_v9": {
+      "svc_fault": {
+        "n_alerts": 19,
+        "mean_a": 75.7,
+        "mean_b": 76.3,
+        "diff_pp": 0.7,
+        "ci95_pp": [
+          -11.2,
+          11.2
+        ],
+        "sig": false
+      },
+      "kind_fault": {
+        "n_alerts": 19,
+        "mean_a": 77.6,
+        "mean_b": 88.8,
+        "diff_pp": 11.2,
+        "ci95_pp": [
+          3.9,
+          19.1
+        ],
+        "sig": true
+      },
+      "exact4_p1": {
+        "n_alerts": 19,
+        "mean_a": 32.2,
+        "mean_b": 48.7,
+        "diff_pp": 16.4,
+        "ci95_pp": [
+          5.3,
+          27.6
+        ],
+        "sig": true
+      },
+      "grounded4_p1": {
+        "n_alerts": 19,
+        "mean_a": 21.7,
+        "mean_b": 35.5,
+        "diff_pp": 13.8,
+        "ci95_pp": [
+          4.6,
+          24.3
+        ],
+        "sig": true
+      },
+      "strict_clean_p1": {
+        "n_alerts": 19,
+        "mean_a": 11.8,
+        "mean_b": 18.4,
+        "diff_pp": 6.6,
+        "ci95_pp": [
+          -1.3,
+          15.1
+        ],
+        "sig": false
+      },
+      "route_all": {
+        "n_alerts": 31,
+        "mean_a": 44.8,
+        "mean_b": 59.7,
+        "diff_pp": 14.9,
+        "ci95_pp": [
+          3.2,
+          27.4
+        ],
+        "sig": true
+      }
+    },
+    "5_rft_native_vs_4_sft_native": {
+      "svc_fault": {
+        "n_alerts": 19,
+        "mean_a": 76.3,
+        "mean_b": 84.9,
+        "diff_pp": 8.6,
+        "ci95_pp": [
+          -1.3,
+          21.1
+        ],
+        "sig": false
+      },
+      "kind_fault": {
+        "n_alerts": 19,
+        "mean_a": 88.8,
+        "mean_b": 92.8,
+        "diff_pp": 3.9,
+        "ci95_pp": [
+          -2.6,
+          11.8
+        ],
+        "sig": false
+      },
+      "exact4_p1": {
+        "n_alerts": 19,
+        "mean_a": 48.7,
+        "mean_b": 55.3,
+        "diff_pp": 6.6,
+        "ci95_pp": [
+          -3.9,
+          19.7
+        ],
+        "sig": false
+      },
+      "grounded4_p1": {
+        "n_alerts": 19,
+        "mean_a": 35.5,
+        "mean_b": 44.1,
+        "diff_pp": 8.6,
+        "ci95_pp": [
+          -3.9,
+          23.7
+        ],
+        "sig": false
+      },
+      "strict_clean_p1": {
+        "n_alerts": 19,
+        "mean_a": 18.4,
+        "mean_b": 26.3,
+        "diff_pp": 7.9,
+        "ci95_pp": [
+          -3.9,
+          21.1
+        ],
+        "sig": false
+      },
+      "route_all": {
+        "n_alerts": 31,
+        "mean_a": 59.7,
+        "mean_b": 56.5,
+        "diff_pp": -3.2,
+        "ci95_pp": [
+          -9.7,
+          3.6
+        ],
+        "sig": false
+      }
+    },
+    "3_arm_b_vs_2_arm_a": {
+      "svc_fault": {
+        "n_alerts": 19,
+        "mean_a": 75.7,
+        "mean_b": 76.3,
+        "diff_pp": 0.7,
+        "ci95_pp": [
+          -6.6,
+          9.2
+        ],
+        "sig": false
+      },
+      "kind_fault": {
+        "n_alerts": 19,
+        "mean_a": 78.9,
+        "mean_b": 82.2,
+        "diff_pp": 3.3,
+        "ci95_pp": [
+          -2.6,
+          9.9
+        ],
+        "sig": false
+      },
+      "exact4_p1": {
+        "n_alerts": 19,
+        "mean_a": 26.3,
+        "mean_b": 31.6,
+        "diff_pp": 5.3,
+        "ci95_pp": [
+          -2.0,
+          15.8
+        ],
+        "sig": false
+      },
+      "grounded4_p1": {
+        "n_alerts": 19,
+        "mean_a": 22.4,
+        "mean_b": 23.0,
+        "diff_pp": 0.7,
+        "ci95_pp": [
+          -5.9,
+          8.6
+        ],
+        "sig": false
+      },
+      "strict_clean_p1": {
+        "n_alerts": 19,
+        "mean_a": 13.2,
+        "mean_b": 13.2,
+        "diff_pp": 0.0,
+        "ci95_pp": [
+          -6.6,
+          7.2
+        ],
+        "sig": false
+      },
+      "route_all": {
+        "n_alerts": 31,
+        "mean_a": 37.1,
+        "mean_b": 44.4,
+        "diff_pp": 7.3,
+        "ci95_pp": [
+          1.6,
+          13.7
+        ],
+        "sig": true
+      }
+    }
+  },
+  "online_verifiable_triage_gate_rft": {
+    "raw_no_gate": {
+      "label": "无门控直出 (全部采纳 9B)",
+      "accepted_total": 239,
+      "total_rollouts": 248,
+      "coverage_pct": 96.4,
+      "accepted_fault_n": 147,
+      "accepted_ctrl_n": 92,
+      "accepted_route_precision_pct": 58.6,
+      "accepted_grounded_pct": 79.5,
+      "accepted_fault_svc_acc_pct": 87.8,
+      "accepted_fault_kind_acc_pct": 95.9,
+      "accepted_fault_exact4_pct": 57.1,
+      "silent_missed_fault_count": 21,
+      "silent_missed_fault_rate_over_152_pct": 13.8,
+      "escalated_fault_n": 5,
+      "escalated_fault_2plus_sources_pct": 100.0,
+      "escalated_fault_svc_already_right_pct": 0.0,
+      "tier1_unit_cost_usd": 0.004,
+      "full_cascade_avg_cost_usd": 0.032,
+      "frontier_api_calls_saved_pct": 96.4,
+      "total_cost_saving_vs_all_opus_pct": 95.9
+    },
+    "raw_conf_060": {
+      "label": "仅按置信度 conf >= 0.60",
+      "accepted_total": 199,
+      "total_rollouts": 248,
+      "coverage_pct": 80.2,
+      "accepted_fault_n": 134,
+      "accepted_ctrl_n": 65,
+      "accepted_route_precision_pct": 59.8,
+      "accepted_grounded_pct": 80.9,
+      "accepted_fault_svc_acc_pct": 87.3,
+      "accepted_fault_kind_acc_pct": 97.0,
+      "accepted_fault_exact4_pct": 62.7,
+      "silent_missed_fault_count": 11,
+      "silent_missed_fault_rate_over_152_pct": 7.2,
+      "escalated_fault_n": 18,
+      "escalated_fault_2plus_sources_pct": 94.4,
+      "escalated_fault_svc_already_right_pct": 66.7,
+      "tier1_unit_cost_usd": 0.004,
+      "full_cascade_avg_cost_usd": 0.157,
+      "frontier_api_calls_saved_pct": 80.2,
+      "total_cost_saving_vs_all_opus_pct": 79.7
+    },
+    "raw_conf_080": {
+      "label": "仅按置信度 conf >= 0.80",
+      "accepted_total": 81,
+      "total_rollouts": 248,
+      "coverage_pct": 32.7,
+      "accepted_fault_n": 69,
+      "accepted_ctrl_n": 12,
+      "accepted_route_precision_pct": 82.7,
+      "accepted_grounded_pct": 80.2,
+      "accepted_fault_svc_acc_pct": 81.2,
+      "accepted_fault_kind_acc_pct": 100.0,
+      "accepted_fault_exact4_pct": 69.6,
+      "silent_missed_fault_count": 2,
+      "silent_missed_fault_rate_over_152_pct": 1.3,
+      "escalated_fault_n": 83,
+      "escalated_fault_2plus_sources_pct": 95.2,
+      "escalated_fault_svc_already_right_pct": 88.0,
+      "tier1_unit_cost_usd": 0.004,
+      "full_cascade_avg_cost_usd": 0.525,
+      "frontier_api_calls_saved_pct": 32.7,
+      "total_cost_saving_vs_all_opus_pct": 32.1
+    },
+    "verifiable_balanced": {
+      "label": "在线可验证门控·均衡档 (act>=0.60, info_only>=0.85 + 零幻觉校验 + >=2信源 + 0越权)",
+      "accepted_total": 121,
+      "total_rollouts": 248,
+      "coverage_pct": 48.8,
+      "accepted_fault_n": 84,
+      "accepted_ctrl_n": 37,
+      "accepted_route_precision_pct": 62.8,
+      "accepted_grounded_pct": 100.0,
+      "accepted_fault_svc_acc_pct": 84.5,
+      "accepted_fault_kind_acc_pct": 97.6,
+      "accepted_fault_exact4_pct": 69.0,
+      "silent_missed_fault_count": 0,
+      "silent_missed_fault_rate_over_152_pct": 0.0,
+      "escalated_fault_n": 68,
+      "escalated_fault_2plus_sources_pct": 80.9,
+      "escalated_fault_svc_already_right_pct": 85.3,
+      "tier1_unit_cost_usd": 0.004,
+      "full_cascade_avg_cost_usd": 0.4,
+      "frontier_api_calls_saved_pct": 48.8,
+      "total_cost_saving_vs_all_opus_pct": 48.3
+    },
+    "verifiable_strict_075": {
+      "label": "在线可验证门控·稳健档 (act>=0.75, info_only>=0.85 + 零幻觉校验 + >=2信源 + 0越权)",
+      "accepted_total": 69,
+      "total_rollouts": 248,
+      "coverage_pct": 27.8,
+      "accepted_fault_n": 54,
+      "accepted_ctrl_n": 15,
+      "accepted_route_precision_pct": 79.7,
+      "accepted_grounded_pct": 100.0,
+      "accepted_fault_svc_acc_pct": 79.6,
+      "accepted_fault_kind_acc_pct": 100.0,
+      "accepted_fault_exact4_pct": 74.1,
+      "silent_missed_fault_count": 0,
+      "silent_missed_fault_rate_over_152_pct": 0.0,
+      "escalated_fault_n": 98,
+      "escalated_fault_2plus_sources_pct": 86.7,
+      "escalated_fault_svc_already_right_pct": 87.8,
+      "tier1_unit_cost_usd": 0.004,
+      "full_cascade_avg_cost_usd": 0.562,
+      "frontier_api_calls_saved_pct": 27.8,
+      "total_cost_saving_vs_all_opus_pct": 27.3
+    },
+    "verifiable_high_prec": {
+      "label": "在线可验证门控·高精度档 (act>=0.80, info_only>=0.85 + 零幻觉校验 + >=2信源 + 0越权)",
+      "accepted_total": 53,
+      "total_rollouts": 248,
+      "coverage_pct": 21.4,
+      "accepted_fault_n": 44,
+      "accepted_ctrl_n": 9,
+      "accepted_route_precision_pct": 88.7,
+      "accepted_grounded_pct": 100.0,
+      "accepted_fault_svc_acc_pct": 75.0,
+      "accepted_fault_kind_acc_pct": 100.0,
+      "accepted_fault_exact4_pct": 72.7,
+      "silent_missed_fault_count": 0,
+      "silent_missed_fault_rate_over_152_pct": 0.0,
+      "escalated_fault_n": 108,
+      "escalated_fault_2plus_sources_pct": 88.0,
+      "escalated_fault_svc_already_right_pct": 88.9,
+      "tier1_unit_cost_usd": 0.004,
+      "full_cascade_avg_cost_usd": 0.612,
+      "frontier_api_calls_saved_pct": 21.4,
+      "total_cost_saving_vs_all_opus_pct": 20.9
+    }
+  }
+}

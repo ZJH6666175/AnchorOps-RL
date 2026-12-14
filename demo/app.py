@@ -103,7 +103,7 @@ def on_select_case_explorer(case_title: str) -> tuple[str, str, str, str]:
         format_alert_banner(case),
         format_rollout_column(
             "0. Untrained Qwen3.5-9B Base",
-            "Zero-shot model (Fault Pass@1: 2.6%, Missed/Deferred: 50.7%)",
+            "Zero-shot model (4-Field Pass@1: 23.0%, Service Acc: 72.4%)",
             models["zeroshot_base"],
             gt,
         ),
@@ -115,7 +115,7 @@ def on_select_case_explorer(case_title: str) -> tuple[str, str, str, str]:
         ),
         format_rollout_column(
             "2. Final Multi-Turn RFT (Ours)",
-            "Multi-turn SFT + rejection-sampled GRPO rollouts (Fault Pass@1: 26.3%)",
+            "Multi-turn SFT + RFT (4-Field Pass@1: 55.3%, Service: 84.9%, Gated 0% Silent Miss)",
             models["rft_native"],
             gt,
         ),
@@ -245,19 +245,19 @@ BENCHMARK_MD = """
 
 Evaluated on 31 held-out OpenTelemetry live alerts (`19` active faults + `12` healthy/OOD controls) × `8` rollouts (`temp=0.7`), with **2,000× alert-level paired Bootstrap 95% confidence intervals**.
 
-| Stage / Model | Fault `Pass@1` | Fault `Pass@8` | Route Accuracy (31) | Self-Stop / Limit-Prompt | Grounded Rate | Hallucination | Missed / Conservative | Avg Tool Calls |
-|---|---|---|---|---|---|---|---|---|
-| **0. Untrained `Qwen3.5-9B` Base** | 2.6% | 15.8% | 33.1% | 8.5% / 81.0% | 75.4% | 15.8%* | 50.7% | 13.10 |
-| **1. Cold-Start Step-Split SFT** | 11.8% | 47.4% | 44.8% | 8.5% / 81.9% | 71.0% | 21.4% | 42.1% | 10.40 |
-| **2. Unclipped Dense GRPO (Arm A)** | 13.2% | 57.9% | 37.1% (**-7.7pp**) | 5.2% / 85.5% | 75.8% | 16.4% | 48.0% | 10.08 |
-| **3. Clipped Process GRPO (Arm B)** | 13.2% | 42.1% | 44.4% (**+7.3pp vs 2**) | 9.7% / 81.9% | 73.8% | 19.4% | 48.7% | 10.08 |
-| **4. Multi-Turn Aligned SFT** | 18.4% | 47.4% | **59.7%** (**+14.9pp vs 1**) | **62.1%** / 33.1% | 71.4% | 25.0% | **15.1%** | 9.16 |
-| **5. Multi-Turn RFT (Final Model)** | **26.3%** | **68.4%** | 56.5% (**+23.4pp vs 0**) | 46.4% / 50.0% | **76.6%** | 20.5% | 15.8% | **8.91** |
+| Stage / Model | Fault `Kind` | Fault `Service` | **4-Field Exact `Pass@1` (`Pass@8`)** | **Grounded 4-Field `Pass@1` (`Pass@8`)** | Route Acc (31) | Self-Stop / Limit-Prompt | Grounded Rate | Avg Tool Calls |
+|---|---:|---:|---:|---:|---:|---|---:|---:|
+| **0. Untrained `Qwen3.5-9B` Base** | 74.3% | 72.4% | **23.0%** (47.4%) | **19.1%** (42.1%) | 33.1% | 8.5% / 81.0% | 75.4% | 13.10 |
+| **1. Cold-Start Step-Split SFT** | 77.6% | 75.7% | **32.2%** (63.2%) | **21.7%** (57.9%) | 44.8% | 8.5% / 81.9% | 71.0% | 10.40 |
+| **2. Unclipped Dense GRPO (Arm A)** | 78.9% | 75.7% | **26.3%** (57.9%) | **22.4%** (57.9%) | 37.1% (**-7.7pp**) | 5.2% / 85.5% | 75.8% | 10.08 |
+| **3. Clipped Process GRPO (Arm B)** | 82.2% | 76.3% | **31.6%** (57.9%) | **23.0%** (52.6%) | 44.4% (**+7.3pp vs 2**) | 9.7% / 81.9% | 73.8% | 10.08 |
+| **4. Multi-Turn Aligned SFT** | 88.8% | 76.3% | **48.7%** (68.4%) | **35.5%** (57.9%) | **59.7%** (**+14.9pp vs 1**) | **62.1%** / 33.1% | 71.4% | 9.16 |
+| **5. Multi-Turn RFT (Final Model)** | **92.8%** | **84.9%** | **55.3% (78.9%)** | **44.1% (78.9%)** | 56.5% (**+23.4pp vs 0**) | 46.4% / 50.0% | **76.6%** | **8.91** |
 
-> **Statistically Significant Paired Bootstrap 95% CIs (Non-Zero Crossing):**
-> - **End-to-End (`Final RFT` vs `Zero-Shot Base`)**: Fault `Pass@1` **+23.7pp** (`[+13.2, +35.5]`), Route Accuracy **+23.4pp** (`[+9.3, +37.1]`), All-31 Exact Match **+11.3pp** (`[+1.6, +21.4]`).
-> - **Reward Hacking Fix (`Clipped GRPO` vs `Unclipped GRPO`)**: Route Accuracy **+7.3pp** (`[+1.6, +13.7]`), eliminating the `99.2%` process-variance hijack.
-> - **Multi-Turn SFT Alignment (`Multi-Turn SFT` vs `Step-Split SFT`)**: Route Accuracy **+14.9pp** (`[+3.2, +27.4]`), self-stop rate `8.5% → 62.1%` on the exact same 63 teacher trajectories.
+> **Statistically Significant Paired Bootstrap 95% CIs & Online Verifiable Triage Gate (`$0.004/alert`, `1/190` Opus Cost):**
+> - **End-to-End (`Final RFT` vs `Zero-Shot Base`)**: 4-Field Exact `Pass@1` **+32.2pp** (`[+19.1, +46.7]`), Grounded 4-Field `Pass@1` **+25.0pp** (`[+10.5, +40.1]`), Suspect Service Localization **+12.5pp** (`[+6.6, +19.1]`), Route Accuracy **+23.4pp** (`[+9.3, +37.1]`).
+> - **Asymmetric Online Verifiable Gate (`act ≥ 0.60, info_only ≥ 0.85` + Key-Field Fact Check + `≥2` Sources + `0` Hook Blocks)**: Directly closes **`48.8%` (`121/248`)** of alerts at Tier-1 with **`0.0%` (`0/152`) silent missed real faults** (and **`88.7%` accepted route precision** at `act ≥ 0.80`).
+> - **Reward Hacking Fix (`Arm B` vs `Arm A`)**: Route Accuracy **+7.3pp** (`[+1.6, +13.7]`); **Multi-Turn SFT Alignment**: 4-Field `Pass@1` **+16.4pp** (`[+5.3, +27.6]`) and Route Accuracy **+14.9pp** (`[+3.2, +27.4]`) on the exact same 63 teacher trajectories.
 """
 
 

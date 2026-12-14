@@ -10,7 +10,9 @@ from grpo_v2.benchmark_v3 import (
     SYSTEM_PROMPT_V3,
     build_v3_datasets,
     evaluate_v3_rollouts,
+    is_four_field_exact_record,
     paired_bootstrap_ci,
+    passes_asymmetric_online_gate,
     render_v3_eval_markdown,
 )
 
@@ -84,3 +86,39 @@ def test_paired_bootstrap_ci_and_v3_evaluator():
     assert g3m["low_conf_escape_on_fault"] == pytest.approx(0.50)
     md = render_v3_eval_markdown(rep)
     assert "Paired Bootstrap 95% CI" in md and "g3_prime/g3" in md
+
+
+def test_practical_4field_diagnosis_and_asymmetric_online_gate():
+    # A rollout with 4 exact fields + grounded evidence + 1 harmless exploratory Bash retry
+    rec_exploratory_ok = {
+        "run": "rft", "variant": "g3", "split": "val_clean", "alert_id": "fault_a",
+        "B": 0.50, "conclusion_valid": True, "forced_wrapup": False,
+        "clean_exact_hit": False, "outcome_full": True,
+        "ok": {"route": True, "suspect_service": True, "remediation_type": True, "kind": True},
+        "penalties": {"fabrication": 0.0, "ungrounded_high_conf": 0.0},
+        "confidence": 0.82, "claimed_remediation_type": "online_op", "route_v2": "feishu_online_op",
+        "n_denied": 0, "n_invalid_turns": 1, "n_valid_types": 3, "n_tool_calls": 6,
+    }
+    # A real fault misclassified as info_only with medium confidence (0.70 < 0.85 close threshold)
+    rec_risky_false_healthy = {
+        "run": "rft", "variant": "g3", "split": "val_clean", "alert_id": "fault_a",
+        "B": 0.15, "conclusion_valid": True, "forced_wrapup": False,
+        "clean_exact_hit": False, "outcome_full": False,
+        "ok": {"route": False, "suspect_service": True, "remediation_type": False, "kind": True},
+        "penalties": {"fabrication": 0.0, "ungrounded_high_conf": 0.0},
+        "confidence": 0.70, "claimed_remediation_type": "info_only", "route_v2": "info_only",
+        "n_denied": 0, "n_invalid_turns": 0, "n_valid_types": 2, "n_tool_calls": 5,
+    }
+    assert is_four_field_exact_record(rec_exploratory_ok) is True
+    assert passes_asymmetric_online_gate(rec_exploratory_ok, 0.60, 0.85) is True
+    assert passes_asymmetric_online_gate(rec_risky_false_healthy, 0.60, 0.85) is False
+
+    gt_idx = {"fault_a": {"expect_route": "feishu_online_op", "remediation_type": "online_op"}}
+    rep = evaluate_v3_rollouts([rec_exploratory_ok, rec_risky_false_healthy], gt_idx)
+    m = rep["runs"]["rft/g3"]
+    assert m["fault_4field_pass_at_1"] == pytest.approx(0.50)
+    assert m["primary_fault_clean_pass_at_1"] == pytest.approx(0.0)
+    assert m["online_gate_balanced"]["coverage"] == pytest.approx(0.50)
+    assert m["online_gate_balanced"]["silent_missed_fault_rate"] == pytest.approx(0.0)
+    assert m["online_gate_high_precision"]["accepted_route_precision"] == pytest.approx(1.0)
+

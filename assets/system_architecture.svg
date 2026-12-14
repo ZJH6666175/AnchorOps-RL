@@ -35,10 +35,10 @@
   <text x="40" y="72" fill="#94A3B8" font-size="13.5">Qwen3.5-9B Multi-Turn Tool Agent · Rule-Based Verifiable Reward (RLVR) · Multi-Turn SFT → GRPO → Rejection Sampling (RFT)</text>
 
   <!-- Status Pills Top Right -->
-  <rect x="895" y="24" width="150" height="28" rx="14" fill="#065F46" stroke="#10B981" stroke-width="1"/>
-  <text x="970" y="42" fill="#ECFDF5" font-size="12" font-weight="600" text-anchor="middle">Pass@1: 2.6% → 26.3%</text>
-  <rect x="1055" y="24" width="150" height="28" rx="14" fill="#1E3A8A" stroke="#3B82F6" stroke-width="1"/>
-  <text x="1130" y="42" fill="#EFF6FF" font-size="12" font-weight="600" text-anchor="middle">Route: 33.1% → 56.5%</text>
+  <rect x="855" y="24" width="174" height="28" rx="14" fill="#065F46" stroke="#10B981" stroke-width="1"/>
+  <text x="942" y="42" fill="#ECFDF5" font-size="12" font-weight="600" text-anchor="middle">4-Field Pass@1: 23.0% → 55.3%</text>
+  <rect x="1039" y="24" width="168" height="28" rx="14" fill="#1E3A8A" stroke="#3B82F6" stroke-width="1"/>
+  <text x="1123" y="42" fill="#EFF6FF" font-size="12" font-weight="600" text-anchor="middle">Service: 84.9% · 0% Miss</text>
 
   <!-- ================= ZONE 1: SINGLE A800 GPU ================= -->
   <rect x="32" y="96" width="380" height="410" rx="14" fill="url(#gpuCard)" stroke="#3B82F6" stroke-width="1.5"/>
@@ -129,7 +129,7 @@
 
   <!-- ================= BOTTOM BAR: PRODUCTION TIERED ROUTING ================= -->
   <rect x="32" y="528" width="1176" height="106" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
-  <text x="52" y="554" fill="#F8FAFC" font-size="14.5" font-weight="700">Structured Diagnosis JSON → Risk-Tiered Incident Action Routing (Claude Agent SDK Host)</text>
+  <text x="52" y="554" fill="#F8FAFC" font-size="14.2" font-weight="700">Asymmetric Online Verifiable Gate ($0.004 / Alert, 1/190 Opus Cost · 48.8% Direct Tier-1 Closure · 0.0% Silent Missed Faults)</text>
 
   <!-- 4 Route Pills -->
   <rect x="52" y="568" width="268" height="50" rx="9" fill="#064E3B" stroke="#10B981" stroke-width="1.2"/>

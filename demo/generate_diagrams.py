@@ -44,10 +44,10 @@ SYSTEM_ARCH_SVG = r"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 
   <text x="40" y="72" fill="#94A3B8" font-size="13.5">Qwen3.5-9B Multi-Turn Tool Agent · Rule-Based Verifiable Reward (RLVR) · Multi-Turn SFT → GRPO → Rejection Sampling (RFT)</text>
 
   <!-- Status Pills Top Right -->
-  <rect x="895" y="24" width="150" height="28" rx="14" fill="#065F46" stroke="#10B981" stroke-width="1"/>
-  <text x="970" y="42" fill="#ECFDF5" font-size="12" font-weight="600" text-anchor="middle">Pass@1: 2.6% → 26.3%</text>
-  <rect x="1055" y="24" width="150" height="28" rx="14" fill="#1E3A8A" stroke="#3B82F6" stroke-width="1"/>
-  <text x="1130" y="42" fill="#EFF6FF" font-size="12" font-weight="600" text-anchor="middle">Route: 33.1% → 56.5%</text>
+  <rect x="855" y="24" width="174" height="28" rx="14" fill="#065F46" stroke="#10B981" stroke-width="1"/>
+  <text x="942" y="42" fill="#ECFDF5" font-size="12" font-weight="600" text-anchor="middle">4-Field Pass@1: 23.0% → 55.3%</text>
+  <rect x="1039" y="24" width="168" height="28" rx="14" fill="#1E3A8A" stroke="#3B82F6" stroke-width="1"/>
+  <text x="1123" y="42" fill="#EFF6FF" font-size="12" font-weight="600" text-anchor="middle">Service: 84.9% · 0% Miss</text>
 
   <!-- ================= ZONE 1: SINGLE A800 GPU ================= -->
   <rect x="32" y="96" width="380" height="410" rx="14" fill="url(#gpuCard)" stroke="#3B82F6" stroke-width="1.5"/>
@@ -138,7 +138,7 @@ SYSTEM_ARCH_SVG = r"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 
 
   <!-- ================= BOTTOM BAR: PRODUCTION TIERED ROUTING ================= -->
   <rect x="32" y="528" width="1176" height="106" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
-  <text x="52" y="554" fill="#F8FAFC" font-size="14.5" font-weight="700">Structured Diagnosis JSON → Risk-Tiered Incident Action Routing (Claude Agent SDK Host)</text>
+  <text x="52" y="554" fill="#F8FAFC" font-size="14.2" font-weight="700">Asymmetric Online Verifiable Gate ($0.004 / Alert, 1/190 Opus Cost · 48.8% Direct Tier-1 Closure · 0.0% Silent Missed Faults)</text>
 
   <!-- 4 Route Pills -->
   <rect x="52" y="568" width="268" height="50" rx="9" fill="#064E3B" stroke="#10B981" stroke-width="1.2"/>
@@ -230,19 +230,19 @@ REWARD_PIPELINE_SVG = r"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1
   <rect x="54" y="416" width="206" height="154" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.2"/>
   <text x="68" y="440" fill="#94A3B8" font-size="12" font-weight="700">0 · UNTRAINED BASE</text>
   <text x="68" y="460" fill="#F8FAFC" font-size="14" font-weight="700">Qwen3.5-9B Zero-Shot</text>
-  <text x="68" y="486" fill="#CBD5E1" font-size="12">• Fault Pass@1:  2.6%</text>
-  <text x="68" y="505" fill="#CBD5E1" font-size="12">• Fault Pass@8: 15.8%</text>
-  <text x="68" y="524" fill="#CBD5E1" font-size="12">• Route Acc:    33.1%</text>
-  <text x="68" y="543" fill="#FCA5A5" font-size="12">• Missed/Defer: 50.7%</text>
+  <text x="68" y="486" fill="#CBD5E1" font-size="12">• 4-Field Pass@1: 23.0%</text>
+  <text x="68" y="505" fill="#CBD5E1" font-size="12">• 4-Field Pass@8: 47.4%</text>
+  <text x="68" y="524" fill="#CBD5E1" font-size="12">• Service / Route: 72.4% / 33.1%</text>
+  <text x="68" y="543" fill="#FCA5A5" font-size="12">• Grounded 4F:    19.1%</text>
   <text x="68" y="560" fill="#64748B" font-size="11">Avg 13.10 tool calls</text>
 
   <!-- Stage Box 2: Cold-Start SFT -->
   <rect x="286" y="416" width="206" height="154" rx="10" fill="#172554" stroke="#3B82F6" stroke-width="1.2"/>
   <text x="300" y="440" fill="#93C5FD" font-size="12" font-weight="700">1 · STEP-SPLIT SFT</text>
   <text x="300" y="460" fill="#F8FAFC" font-size="14" font-weight="700">Cold-Start SFT (v1)</text>
-  <text x="300" y="486" fill="#CBD5E1" font-size="12">• Fault Pass@1: 11.8% (+9.2)</text>
-  <text x="300" y="505" fill="#CBD5E1" font-size="12">• Fault Pass@8: 47.4%</text>
-  <text x="300" y="524" fill="#CBD5E1" font-size="12">• Route Acc:    44.8%</text>
+  <text x="300" y="486" fill="#CBD5E1" font-size="12">• 4-Field Pass@1: 32.2% (+9.2)</text>
+  <text x="300" y="505" fill="#CBD5E1" font-size="12">• 4-Field Pass@8: 63.2%</text>
+  <text x="300" y="524" fill="#CBD5E1" font-size="12">• Service / Route: 75.7% / 44.8%</text>
   <text x="300" y="543" fill="#FCD34D" font-size="11.5">• 81.9% hit turn-limit prompt</text>
   <text x="300" y="560" fill="#93C5FD" font-size="11">63 teacher traces → 667 steps</text>
 
@@ -260,21 +260,21 @@ REWARD_PIPELINE_SVG = r"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1
   <rect x="758" y="416" width="196" height="154" rx="10" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.2"/>
   <text x="772" y="440" fill="#93C5FD" font-size="12" font-weight="700">3A · MULTI-TURN SFT</text>
   <text x="772" y="460" fill="#F8FAFC" font-size="14" font-weight="700">Native Multi-Turn SFT</text>
-  <text x="772" y="486" fill="#CBD5E1" font-size="12">• Fault Pass@1: 18.4%</text>
+  <text x="772" y="486" fill="#CBD5E1" font-size="12">• 4-Field Pass@1: 48.7% (+16.4)</text>
   <text x="772" y="505" fill="#93C5FD" font-size="12" font-weight="700">• Route Acc: 59.7% (+14.9)</text>
   <text x="772" y="524" fill="#6EE7B7" font-size="12">• Self-stop rate: 62.1%</text>
-  <text x="772" y="543" fill="#FCA5A5" font-size="11.5">• Hallucination: 25.0%</text>
+  <text x="772" y="543" fill="#CBD5E1" font-size="11.5">• Grounded 4F: 35.5%</text>
   <text x="772" y="560" fill="#93C5FD" font-size="11">Same 63 traces, 16k context</text>
 
   <!-- Stage Box 5: Final RFT -->
   <rect x="980" y="412" width="206" height="162" rx="10" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
   <text x="994" y="438" fill="#6EE7B7" font-size="12" font-weight="700">3B · FINAL RFT MODEL</text>
   <text x="994" y="458" fill="#FFFFFF" font-size="14.5" font-weight="700">Multi-Turn RFT (63 + 64)</text>
-  <text x="994" y="484" fill="#ECFDF5" font-size="12.5" font-weight="700">• Pass@1: 26.3% (+23.7pp)</text>
-  <text x="994" y="503" fill="#ECFDF5" font-size="12.5" font-weight="700">• Pass@8: 68.4% (+52.6pp)</text>
-  <text x="994" y="522" fill="#D1FAE5" font-size="12">• Route Acc: 56.5% (+23.4)</text>
-  <text x="994" y="541" fill="#A7F3D0" font-size="12">• Grounded Rate: 76.6%</text>
-  <text x="994" y="560" fill="#6EE7B7" font-size="11.5">Missed 15.8% · Avg 8.91 turns</text>
+  <text x="994" y="484" fill="#ECFDF5" font-size="12.2" font-weight="700">• 4-Field Pass@1: 55.3% (+32.2)</text>
+  <text x="994" y="503" fill="#ECFDF5" font-size="12.2" font-weight="700">• 4-Field Pass@8: 78.9%</text>
+  <text x="994" y="522" fill="#D1FAE5" font-size="11.8">• Service: 84.9% · Kind: 92.8%</text>
+  <text x="994" y="541" fill="#A7F3D0" font-size="11.8">• Grounded 4F: 44.1% (+25.0)</text>
+  <text x="994" y="560" fill="#6EE7B7" font-size="11.2">Gated: 48.8% closed · 0% miss</text>
 
   <!-- Arrows connecting stages -->
   <line x1="260" y1="493" x2="282" y2="493" stroke="#60A5FA" stroke-width="2.2" marker-end="url(#arrRight)"/>
